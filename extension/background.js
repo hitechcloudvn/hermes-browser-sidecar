@@ -1,3 +1,8 @@
+// Hermes Browser Sidecar — background service worker.
+// VI: Service worker nền — đóng gói bối cảnh trang và chuyển tiếp yêu cầu
+// tới sidecar cục bộ (mặc định http://127.0.0.1:8787).
+// EN: Background service worker — packages page context and forwards
+// requests to the local sidecar (default http://127.0.0.1:8787).
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8787";
 const SELECTION_LIMIT = 8000;
 const PAGE_TEXT_LIMIT = 24000;

@@ -1,3 +1,13 @@
+"""Command-line interface for the Hermes browser sidecar.
+
+VI: Giao diện dòng lệnh của Hermes browser sidecar — các lệnh
+`print-config`, `probe` và `serve` để kiểm tra cấu hình, dò upstream và
+khởi động service HTTP cục bộ.
+EN: Command-line interface for the Hermes browser sidecar — the
+`print-config`, `probe` and `serve` commands to inspect config, probe
+upstreams and start the local HTTP service.
+"""
+
 from __future__ import annotations
 
 import argparse

@@ -1,0 +1,74 @@
+name: Release
+
+# Song ngữ: Phát hành bản phát hành GitHub khi đẩy tag v* /
+# Publish a GitHub Release when a v* tag is pushed (built by CI, not locally).
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Phát hành / Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Python / Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Kiểm tra trước khi phát hành / Pre-release checks
+        run: |
+          python -m py_compile \
+            python/src/hermes_browser_sidecar/__init__.py \
+            python/src/hermes_browser_sidecar/__main__.py \
+            python/src/hermes_browser_sidecar/cli.py
+          python - <<'PY'
+          import configparser
+          import re
+          import sys
+          from pathlib import Path
+
+          text = Path("pyproject.toml").read_text(encoding="utf-8")
+          match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+          if not match:
+              sys.exit("::error::pyproject.toml: missing version")
+          version = match.group(1)
+          tag = "${GITHUB_REF_NAME}".lstrip("v")
+          print(f"tag={tag} pyproject version={version}")
+          if tag != version:
+              sys.exit(f"::error::Tag v{tag} != pyproject version {version}")
+
+          init = Path("python/src/hermes_browser_sidecar/__init__.py").read_text(encoding="utf-8")
+          if f'__version__ = "{version}"' not in init:
+              sys.exit(f"::error::__init__.py __version__ != {version}")
+          print("version consistency OK")
+          PY
+
+      - name: Kiểm thử / Run tests
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q
+
+      - name: Đóng gói bản phân phối Python / Build Python distribution
+        run: |
+          python -m pip install --quiet build
+          python -m build
+
+      - name: Đóng gói nguồn / Package source
+        run: |
+          git archive --format=zip --prefix="hermes-browser-sidecar-${GITHUB_REF_NAME}/" \
+            -o "dist/hermes-browser-sidecar-${GITHUB_REF_NAME}.zip" HEAD
+
+      - name: Tạo GitHub Release / Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: hermes-browser-sidecar ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/*

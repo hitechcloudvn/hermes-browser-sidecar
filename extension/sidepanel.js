@@ -1,3 +1,8 @@
+// Hermes Browser Sidecar — side panel UI logic.
+// VI: Logic giao diện panel bên — hiển thị phiên, gửi tin nhắn kèm bối cảnh
+// trang, và điều khiển reset / interrupt theo capability được khai báo.
+// EN: Side panel UI logic — renders the session, sends messages with page
+// context, and drives reset / interrupt per declared capabilities.
 const pageTitle = document.getElementById("page-title");
 const pageMeta = document.getElementById("page-meta");
 const messagesElement = document.getElementById("chat-messages");

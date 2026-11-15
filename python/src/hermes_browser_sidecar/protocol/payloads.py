@@ -1,3 +1,11 @@
+"""Payload builders for the public sidecar protocol responses.
+
+VI: Builder payload cho các phản hồi của giao thức sidecar công khai —
+`/health`, `/v1/capabilities` và các bao lỗi theo hình dạng đã chuẩn hoá.
+EN: Payload builders for the public sidecar protocol responses — `/health`,
+`/v1/capabilities` and error envelopes in the normalized shape.
+"""
+
 from __future__ import annotations
 
 from hermes_browser_sidecar.config import SidecarSettings

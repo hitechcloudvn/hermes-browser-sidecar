@@ -1,3 +1,11 @@
+"""Configuration loading for the sidecar (environment-driven).
+
+VI: Nạp cấu hình cho sidecar (điều khiển qua biến môi trường) — host/cổng
+nghe, chế độ transport, URL và token của bridge/API server phía trên.
+EN: Configuration loading for the sidecar (environment-driven) — listen
+host/port, transport mode, and upstream bridge/API server URLs and tokens.
+"""
+
 from __future__ import annotations
 
 import os

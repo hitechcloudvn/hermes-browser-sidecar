@@ -1,4 +1,195 @@
-# Sidecar Public Protocol (`/v1`)
+# Sidecar Public Protocol (`/v1`) / Giao thức công khai của sidecar (`/v1`)
+
+## 🇻🇳 Tiếng Việt
+
+`PROTOCOL_VERSION = "1.0"`. Mọi payload trên dây dùng JSON snake_case. Cách đặt
+tên đặc thù Hermes phía trên (camelCase, RPC gắn thẻ action, hình dạng
+Responses-API) nằm hoàn toàn trong `transports/` và không bao giờ xuất hiện
+trong bất kỳ phản hồi nào dưới đây.
+
+Sidecar lắng nghe trên `http://127.0.0.1:8787` theo mặc định. CORS bị giới hạn
+ở các origin `chrome-extension://*`; các origin khác không nhận header
+`Access-Control-Allow-Origin`.
+
+### Các route
+
+| Method  | Path                    | Mô tả                                        |
+|---------|-------------------------|----------------------------------------------|
+| OPTIONS | any                     | CORS preflight (204)                         |
+| GET     | `/health`               | Sức khoẻ service, chế độ transport, dò upstream, capability, ghi chú |
+| GET     | `/v1/capabilities`      | Khai báo capability                          |
+| GET     | `/v1/session/state`     | Ảnh chụp phiên hiện tại                      |
+| GET     | `/v1/sessions`          | Danh sách phiên cục bộ                       |
+| POST    | `/v1/session/send`      | Nộp một lượt hội thoại                      |
+| POST    | `/v1/session/reset`     | Huỷ phiên, trả về trạng thái mới             |
+| POST    | `/v1/session/interrupt` | Huỷ lượt đang chạy                           |
+
+### Các kiểu dùng chung
+
+```jsonc
+SidecarSession {
+  "session_id": "panel-1",        // UUID do client cấp, phạm vi theo panel
+  "session_key": "<opaque>",      // token tiếp tục do server cấp; "" nếu không có
+  "messages": [SidecarMessage],
+  "progress": SidecarProgress,
+  "updated_at": "2026-04-22T18:00:00Z"
+}
+
+SidecarMessage {
+  "role": "user" | "assistant" | "system",
+  "content": "...",
+  "timestamp": "2026-04-22T18:00:00Z",
+  "kind": "text" | "page_context" | "image" | "tool_call",
+  "metadata": { ... }              // tuỳ chọn
+}
+
+SidecarProgress {
+  "running": false,
+  "error": null,                   // chuỗi khi lỗi, null nếu không
+  "detail": ""
+}
+
+PageContext {
+  "title": "...",
+  "url": "...",
+  "selection": "...",
+  "page_text": "...",
+  "content_kind": "webpage" | "pdf",
+  "metadata": { ... }
+}
+
+SidecarError {
+  "code": "invalid_request" | "not_supported" | "upstream_unavailable" |
+          "upstream_error" | "session_not_found" | "internal_error",
+  "message": "...",
+  "detail": { ... }                // tuỳ chọn
+}
+```
+
+### GET /health → 200
+
+```json
+{
+  "ok": true,
+  "service": "hermes-browser-sidecar",
+  "protocol_version": "1.0",
+  "transport": {"mode": "hybrid", "active_adapter": "bridge"},
+  "sidecar": {"base_url": "http://127.0.0.1:8787"},
+  "upstream": {
+    "name": "bridge", "ok": true, "endpoint": "http://127.0.0.1:8765/health",
+    "status_code": 200, "detail": "...", "payload": { ... }
+  },
+  "capabilities": { ...Capabilities },
+  "notes": ["Local sidecar service has no authentication; bind to 127.0.0.1 only."]
+}
+```
+
+### GET /v1/capabilities → 200
+
+```json
+{
+  "ok": true,
+  "service": "hermes-browser-sidecar",
+  "protocol_version": "1.0",
+  "capabilities": {
+    "health_check": true,
+    "capability_discovery": true,
+    "session_state": true,
+    "session_list": true,
+    "session_send": true,
+    "session_reset": true,
+    "session_interrupt": true,
+    "page_context": true,
+    "attachments": false,
+    "tts": false,
+    "stt": false
+  }
+}
+```
+
+Ở chế độ hybrid, tập capability là hợp của adapter đang hoạt động và adapter dự
+phòng — phần mở rộng có thể tin vào một cờ là true nếu bất kỳ adapter nào với tới
+được hỗ trợ, và service sẽ định tuyến yêu cầu cho phù hợp.
+
+### GET /v1/session/state?session_id=…&session_key=… → 200
+
+```json
+{"ok": true, "session": SidecarSession}
+```
+
+`session_id` là bắt buộc (400 nếu thiếu). `session_key` là tuỳ chọn và là token
+tiếp tục do server cấp từ một phản hồi trước.
+
+### GET /v1/sessions?session_id=…&session_key=…&limit=25 → 200
+
+```json
+{"ok": true, "sessions": [SidecarSession, ...], "limit": 25}
+```
+
+### POST /v1/session/send → 200
+
+Yêu cầu:
+```json
+{
+  "session_id": "panel-1",
+  "session_key": "...",
+  "message": "Tell me about this page.",
+  "page_context": PageContext   // tuỳ chọn
+}
+```
+
+Phản hồi: `{"ok": true, "session": SidecarSession}` phản ánh tin nhắn trợ lý
+mới và tiến trình đã cập nhật.
+
+### POST /v1/session/reset → 200, /v1/session/interrupt → 200
+
+Yêu cầu:
+```json
+{"session_id": "panel-1", "session_key": "..."}
+```
+
+Phản hồi: `{"ok": true, "session": SidecarSession}`.
+
+### Lỗi
+
+```json
+{"ok": false, "error": SidecarError}
+```
+
+| Status | code                    | Khi nào                                                      |
+|--------|-------------------------|--------------------------------------------------------------|
+| 400    | `invalid_request`       | trường thiếu/không hợp lệ, body không phải JSON               |
+| 404    | `session_not_found`     | interrupt với phiên chưa từng mở                              |
+| 404    | `not_found`             | route không xác định                                          |
+| 500    | `internal_error`        | lỗi phía server không lường trước                             |
+| 501    | `not_supported`         | transport đang hoạt động không hỗ trợ thao tác này            |
+| 502    | `upstream_unavailable`  | không với tới được endpoint Hermes phía trên                  |
+| 502    | `upstream_error`        | phía trên trả về HTTP status không thành công                 |
+
+### Phiên bản hoá
+
+- Phiên bản theo đường dẫn: các route nằm dưới `/v1/`. Thay đổi phá vỡ trong
+  tương lai sẽ phát hành dưới `/v2/`.
+- Trường `protocol_version` trên `/health` và `/v1/capabilities` báo phiên bản
+  minor; client nên dựa vào cờ capability thay vì chuỗi phiên bản để phát hiện
+  tính năng.
+- Có thể thêm trường tuỳ chọn mới vào các kiểu hiện có; client phải bỏ qua các
+  trường không xác định.
+
+### Các giới hạn đã biết (v1.0)
+
+- Không có xác thực trên sidecar cục bộ; chỉ bind vào `127.0.0.1`.
+- Trạng thái phiên của adapter API server nằm trong bộ nhớ và mất khi khởi động
+  lại.
+- `interrupt` của adapter API server gọi `DELETE /v1/responses/{id}` — có thể
+  chỉ huỷ lưu trữ thay vì thế hệ đang chạy tuỳ thuộc hành vi của Responses API
+  phía trên.
+- Các capability `attachments`, `tts`, `stt` được dành chỗ nhưng chưa được cả
+  hai adapter triển khai.
+
+---
+
+## 🇬🇧 English
 
 `PROTOCOL_VERSION = "1.0"`. All wire payloads use snake_case JSON. Upstream
 Hermes naming (camelCase, action-tagged RPCs, Responses-API shape) lives
@@ -8,7 +199,7 @@ The sidecar listens on `http://127.0.0.1:8787` by default. CORS is restricted
 to `chrome-extension://*` origins; other origins receive no
 `Access-Control-Allow-Origin` header.
 
-## Routes
+### Routes
 
 | Method  | Path                    | Description                                |
 |---------|-------------------------|--------------------------------------------|
@@ -21,7 +212,7 @@ to `chrome-extension://*` origins; other origins receive no
 | POST    | `/v1/session/reset`     | Drop session, return fresh state           |
 | POST    | `/v1/session/interrupt` | Cancel active turn                         |
 
-## Common types
+### Common types
 
 ```jsonc
 SidecarSession {
@@ -63,7 +254,7 @@ SidecarError {
 }
 ```
 
-## GET /health → 200
+### GET /health → 200
 
 ```json
 {
@@ -81,7 +272,7 @@ SidecarError {
 }
 ```
 
-## GET /v1/capabilities → 200
+### GET /v1/capabilities → 200
 
 ```json
 {
@@ -108,7 +299,7 @@ In hybrid mode the capability set is the union of the active adapter and the
 fallback adapter — the extension can rely on a flag being true if any
 reachable adapter supports it, and the service routes the request accordingly.
 
-## GET /v1/session/state?session_id=…&session_key=… → 200
+### GET /v1/session/state?session_id=…&session_key=… → 200
 
 ```json
 {"ok": true, "session": SidecarSession}
@@ -117,13 +308,13 @@ reachable adapter supports it, and the service routes the request accordingly.
 `session_id` is required (400 if missing). `session_key` is optional and is
 the server-issued resume token from a prior response.
 
-## GET /v1/sessions?session_id=…&session_key=…&limit=25 → 200
+### GET /v1/sessions?session_id=…&session_key=…&limit=25 → 200
 
 ```json
 {"ok": true, "sessions": [SidecarSession, ...], "limit": 25}
 ```
 
-## POST /v1/session/send → 200
+### POST /v1/session/send → 200
 
 Request:
 ```json
@@ -138,7 +329,7 @@ Request:
 Response: `{"ok": true, "session": SidecarSession}` reflecting the new
 assistant message and updated progress.
 
-## POST /v1/session/reset → 200, /v1/session/interrupt → 200
+### POST /v1/session/reset → 200, /v1/session/interrupt → 200
 
 Request:
 ```json
@@ -147,7 +338,7 @@ Request:
 
 Response: `{"ok": true, "session": SidecarSession}`.
 
-## Errors
+### Errors
 
 ```json
 {"ok": false, "error": SidecarError}
@@ -163,7 +354,7 @@ Response: `{"ok": true, "session": SidecarSession}`.
 | 502    | `upstream_unavailable`  | upstream Hermes endpoint unreachable                         |
 | 502    | `upstream_error`        | upstream returned a non-success HTTP status                  |
 
-## Versioning
+### Versioning
 
 - Path-based versioning: routes live under `/v1/`. Future breaking changes
   ship as `/v2/`.
@@ -173,7 +364,7 @@ Response: `{"ok": true, "session": SidecarSession}`.
 - New optional fields may be added to existing types; clients must ignore
   unknown fields.
 
-## Known limitations (v1.0)
+### Known limitations (v1.0)
 
 - No authentication on the local sidecar; bind to `127.0.0.1` only.
 - API-server adapter session state is in-memory and lost on restart.

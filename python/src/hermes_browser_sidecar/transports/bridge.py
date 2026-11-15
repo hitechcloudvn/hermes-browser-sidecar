@@ -1,3 +1,15 @@
+"""Bridge transport adapter (Hermes browser bridge `/session` actions).
+
+VI: Adapter chuyển tiếp bridge (các action `/session` của Hermes browser
+bridge) — tương thích thực tế với hành vi sidecar Hermes hôm nay; toàn bộ
+cách đặt tên camelCase/action của bridge bị chặn ở đây, không rò ra giao
+thức công khai.
+EN: Bridge transport adapter (Hermes browser bridge `/session` actions) —
+practical compatibility with today's Hermes sidecar behavior; all bridge
+camelCase/action naming is contained here and never leaks into the public
+protocol.
+"""
+
 from __future__ import annotations
 
 import json

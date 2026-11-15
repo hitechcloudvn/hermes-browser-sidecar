@@ -5,12 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hermes-browser-sidecar"
 version = "0.2.0"
-description = "Portable Hermes browser sidecar service"
+description = "Portable Hermes browser sidecar service / Dịch vụ sidecar trình duyệt Hermes di động"
 readme = "README.md"
-requires-python = ">=3.11"
-authors = [{ name = "Donovan Yohan" }]
+requires-python = ">=3.10"
+authors = [{ name = "Nguyễn Thanh An", email = "thanhan92f1@gmail.com" }]
 license = { text = "MIT" }
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/hitechcloudvn/hermes-browser-sidecar"
+Repository = "https://github.com/hitechcloudvn/hermes-browser-sidecar"
+Issues = "https://github.com/hitechcloudvn/hermes-browser-sidecar/issues"
+Documentation = "https://github.com/hitechcloudvn/hermes-browser-sidecar#readme"
+"GitLab" = "https://gitlab.com/hitechcloudvn/hermes-browser-sidecar"
 
 [project.scripts]
 hermes-browser-sidecar = "hermes_browser_sidecar.cli:main"
@@ -20,4 +27,3 @@ package-dir = {"" = "python/src"}
 
 [tool.setuptools.packages.find]
 where = ["python/src"]
-

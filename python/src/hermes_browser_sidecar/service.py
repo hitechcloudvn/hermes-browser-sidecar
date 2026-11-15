@@ -1,3 +1,12 @@
+"""Sidecar service: adapter selection, capability union and request routing.
+
+VI: Service sidecar: chọn adapter, hợp nhất capability và định tuyến yêu cầu.
+Chế độ hybrid dò bridge trước, dùng API server làm phương án dự phòng.
+EN: Sidecar service: adapter selection, capability union and request
+routing. Hybrid mode probes the bridge first and falls back to the API
+server adapter.
+"""
+
 from __future__ import annotations
 
 import time

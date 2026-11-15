@@ -1,3 +1,12 @@
+"""API-server transport adapter (Hermes OpenAI-compatible Responses API).
+
+VI: Adapter chuyển tiếp API server (Hermes OpenAI-compatible Responses API) —
+phiên cục bộ được sidecar sở hữu, dùng `/v1/responses` cho các lượt hội thoại.
+EN: API-server transport adapter (Hermes OpenAI-compatible Responses API) —
+sessions are owned locally by the sidecar and turns go through
+`/v1/responses`.
+"""
+
 from __future__ import annotations
 
 import json

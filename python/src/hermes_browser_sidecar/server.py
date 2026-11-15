@@ -1,3 +1,11 @@
+"""Pure HTTP layer: routing, CORS and error mapping for the sidecar.
+
+VI: Lớp HTTP thuần: định tuyến, CORS và ánh xạ lỗi cho sidecar. Không chứa
+logic nghiệp vụ — mọi việc xử lý nằm trong `service.py`.
+EN: Pure HTTP layer: routing, CORS and error mapping for the sidecar. No
+business logic lives here — all handling is in `service.py`.
+"""
+
 from __future__ import annotations
 
 import json

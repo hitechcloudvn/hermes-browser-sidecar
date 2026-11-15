@@ -1,3 +1,11 @@
+"""Tiny shared HTTP helper for upstream calls (stdlib urllib only).
+
+VI: Helper HTTP dùng chung nhỏ cho các lời gọi upstream (chỉ dùng urllib
+trong stdlib) — gửi yêu cầu và chuẩn hoá lỗi về mã lỗi sidecar.
+EN: Tiny shared HTTP helper for upstream calls (stdlib urllib only) —
+issues requests and normalizes failures into sidecar error codes.
+"""
+
 from __future__ import annotations
 
 import json

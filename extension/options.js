@@ -1,3 +1,8 @@
+// Hermes Browser Sidecar — options page logic.
+// VI: Logic trang tuỳ chọn — lưu URL backend, tuỳ chọn kèm bối cảnh trang
+// và kiểm tra sức khoẻ / capability của sidecar.
+// EN: Options page logic — saves the backend URL, page-context defaults,
+// and checks sidecar health / capabilities.
 const backendUrlInput = document.getElementById("backend-url");
 const includePageDefault = document.getElementById("include-page-default");
 const saveButton = document.getElementById("save-button");

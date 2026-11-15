@@ -1,3 +1,12 @@
+"""Public wire types for the sidecar protocol (snake_case JSON dataclasses).
+
+VI: Kiểu dây công khai cho giao thức sidecar (dataclass JSON snake_case) —
+`SidecarSession`, `SidecarMessage`, `SidecarProgress`, `PageContext`, v.v.
+EN: Public wire types for the sidecar protocol (snake_case JSON
+dataclasses) — `SidecarSession`, `SidecarMessage`, `SidecarProgress`,
+`PageContext`, and friends.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields

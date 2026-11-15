@@ -1,3 +1,11 @@
+"""Transport adapter interface shared by all upstream adapters.
+
+VI: Giao diện adapter chuyển tiếp dùng chung bởi mọi adapter upstream —
+hop đồng `BaseTransport` mà `bridge` và `api_server` phải thoả mãn.
+EN: Transport adapter interface shared by all upstream adapters — the
+`BaseTransport` contract that `bridge` and `api_server` must satisfy.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

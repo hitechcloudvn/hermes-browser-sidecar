@@ -1,3 +1,13 @@
+"""Error codes and exception mapping for the public sidecar protocol.
+
+VI: Mã lỗi và ánh xạ ngoại lệ cho giao thức sidecar công khai — các mã ổn
+định như `invalid_request`, `upstream_unavailable`, `upstream_error` mà client
+có thể phân nhánh một cách an toàn.
+EN: Error codes and exception mapping for the public sidecar protocol —
+stable codes such as `invalid_request`, `upstream_unavailable` and
+`upstream_error` that clients can safely branch on.
+"""
+
 from __future__ import annotations
 
 from typing import Mapping
